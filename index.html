@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MedPrep · Block-L · Forensic Medicine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5fafd;
+            color: #15304c;
+            line-height: 1.5;
+            min-height: 100vh;
+            scroll-behavior: smooth;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #f5fafd;
+            padding-top: 5px;
+            padding-bottom: 5px;
+            margin-bottom: 25px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        .main-header {
+            background: #0a2c48;
+            color: white;
+            width: 100%;
+            padding: 20px 0;
+            box-shadow: 0 12px 28px -10px rgba(10, 44, 72, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo-wrapper {
+            background: white;
+            padding: 8px 28px;
+            border-radius: 80px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #1ecbe1;
+            transition: transform 0.2s ease;
+        }
+
+        .logo-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-img {
+            height: 65px;
+            width: auto;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .pill-nav {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 6px 16px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(30, 203, 225, 0.5);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pill-nav span {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: white;
+            letter-spacing: 0.3px;
+        }
+
+        .pill-nav i {
+            color: #1ecbe1;
+            margin-right: 6px;
+        }
+
+        /* ========== SCORE PANEL - DARK BLUE & CYAN THEME ========== */
+        .score-panel {
+            background: #0a2c48;
+            border-radius: 60px;
+            padding: 16px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 18px -6px rgba(10, 44, 72, 0.5);
+            border: 1px solid #1ecbe1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .score-panel.hidden-panel {
+            display: none;
+        }
+
+        .score-title {
+            font-family: 'Outfit', sans-serif;
+            color: #1ecbe1;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .score-title i {
+            color: #1ecbe1;
+        }
+
+        .score-value {
+            background: #1ecbe1;
+            color: #0a2c48;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.3px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* ========== PROGRESS BAR - DARK BLUE & CYAN THEME ========== */
+        .progress-bar {
+            background: #0a2c48;
+            border-radius: 40px;
+            padding: 12px 20px;
+            border: 1px solid #1ecbe1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        .progress-text i {
+            color: #1ecbe1;
+            margin-right: 6px;
+        }
+
+        .progress-fill {
+            height: 10px;
+            background: #1ecbe1;
+            border-radius: 20px;
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 4px #1ecbe1;
+        }
+
+        .progress-bg {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            height: 10px;
+            min-width: 100px;
+        }
+
+        #scorePreview {
+            color: #1ecbe1;
+            font-weight: 600;
+        }
+
+        /* ========== MCQ CARD STYLES ========== */
+        .mcq-card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px;
+            margin-bottom: 25px;
+            border: 1px solid #cde1f0;
+            box-shadow: 0 6px 14px -6px #aac9e2;
+            transition: all 0.2s ease;
+        }
+
+        .mcq-card:hover {
+            box-shadow: 0 10px 20px -8px #aac9e2;
+        }
+
+        .mcq-card.correct-ans {
+            border-left: 8px solid #10b981;
+            background: #f0fdf4;
+        }
+
+        .mcq-card.wrong-ans {
+            border-left: 8px solid #f44336;
+            background: #fff3f5;
+        }
+
+        .mcq-card.unanswered-ans {
+            border-left: 8px solid #ff9800;
+            background: #fff8e7;
+        }
+
+        .q-num {
+            font-weight: 700;
+            color: #0a2c48;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 18px;
+            color: #1a3a5a;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .option {
+            background: #f1f9ff;
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 1px solid #c3dcf2;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .option:hover {
+            background: #d7ecfd;
+            border-color: #1ecbe1;
+            transform: translateX(3px);
+        }
+
+        .option.selected {
+            background: #1ecbe1;
+            color: #0a2c48;
+            border-color: #0a2c48;
+            font-weight: 600;
+        }
+
+        .option.correct-option {
+            background: #10b981;
+            color: white;
+            border-color: #0e6e4a;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .option.wrong-option {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+            pointer-events: none;
+        }
+
+        .explanation-box {
+            margin-top: 20px;
+            background: #f4f9ff;
+            padding: 16px 20px;
+            border-radius: 20px;
+            border-left: 5px solid #0a2c48;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .explanation-box.show {
+            display: block;
+        }
+
+        .exp-title {
+            font-weight: 700;
+            color: #0a2c48;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .submit-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0 50px;
+        }
+
+        .primary-btn {
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            background: #0a2c48;
+            color: white;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .primary-btn:hover {
+            background: #1ecbe1;
+            color: #0a2c48;
+            transform: scale(1.02);
+        }
+
+        .primary-btn.disabled-btn,
+        .primary-btn:disabled {
+            background: #9aaebf;
+            color: #f0f4f8;
+            cursor: not-allowed;
+            transform: none;
+            pointer-events: none;
+        }
+
+        .footer {
+            background: #0a2c48;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-top: 4px solid #1ecbe1;
+            margin-top: 20px;
+        }
+
+        .footer i {
+            color: #1ecbe1;
+        }
+
+        .footer p {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 15px; }
+            .header-inner { padding: 0 15px; flex-direction: column; text-align: center; }
+            .logo-wrapper { padding: 6px 20px; }
+            .logo-img { height: 50px; }
+            .pill-nav { padding: 5px 12px; gap: 6px; }
+            .pill-nav span { font-size: 0.75rem; }
+            .score-panel { padding: 14px 18px; flex-direction: column; text-align: center; border-radius: 30px; }
+            .score-title { font-size: 1rem; justify-content: center; }
+            .score-value { font-size: 1rem; padding: 5px 16px; }
+            .options { gap: 10px; }
+            .option { padding: 10px 16px; font-size: 0.85rem; }
+            .question-text { font-size: 0.95rem; }
+            .mcq-card { padding: 18px; }
+            .primary-btn { padding: 12px 28px; font-size: 0.9rem; }
+            .progress-bar { flex-direction: column; text-align: center; }
+            .progress-bg { width: 100%; min-width: auto; }
+            .footer { padding: 16px 20px; }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 0 12px; }
+            .header-inner { padding: 0 12px; }
+            .logo-wrapper { padding: 5px 16px; }
+            .logo-img { height: 42px; }
+            .mcq-card { padding: 15px; border-radius: 20px; }
+            .question-text { font-size: 0.9rem; }
+            .option { padding: 8px 14px; font-size: 0.8rem; }
+            .explanation-box { padding: 12px 15px; font-size: 0.85rem; }
+            .score-value { font-size: 0.9rem; }
+            .footer { padding: 14px 16px; }
+            .footer i { font-size: 1.2rem; }
+            .footer div:first-child { margin-bottom: 8px !important; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-inner">
+        <div class="logo-wrapper">
+            <img src="Gemini_Generated_Image_n3wf4vn3wf4vn3wf.jpg" alt="MedPrep Logo" class="logo-img">
+        </div>
+        <div class="pill-nav">
+            <span><i class="fas fa-file-alt"></i>Block-L</span>
+            <span><i class="fas fa-gavel"></i>Forensic Medicine</span>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div id="scorePanelContainer" class="score-panel hidden-panel"></div>
+
+    <div class="progress-sticky">
+        <div class="progress-bar">
+            <span class="progress-text"><i class="fas fa-check-circle"></i> <span id="progressText">0/0 Answered</span></span>
+            <div class="progress-bg">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <span class="progress-text" id="scorePreview"></span>
+        </div>
+    </div>
+
+    <div id="mcqContent"></div>
+</div>
+
+<footer class="footer">
+    <div style="margin-bottom: 8px;">
+        <i class="fas fa-user-md" style="font-size: 1.5rem; color: #1ecbe1;"></i>
+    </div>
+    <p style="font-weight: 700; margin: 0; font-size: 0.85rem;">© MedPrep · All Rights Reserved.</p>
+</footer>
+
+<script>
+    // ============================================================
+    // FORENSIC MEDICINE MCQs - Block-L
+    // PASTE YOUR QUESTIONS INSIDE THE ARRAY BELOW
+    // ============================================================
+
+    
+        
+		
+		
+		const questions = [
+    // Q1 - Scenario (Correct: A)
+    {
+        "id": 1,
+        "question": "A 35-year-old man presents to the forensic medicine clinic with his wife, complaining of inability to achieve or maintain an erection sufficient for satisfactory sexual intercourse for the past 8 months. He has a history of type 2 diabetes mellitus diagnosed 5 years ago and is on oral hypoglycemic agents. He denies any psychiatric illness or substance abuse. On examination, his secondary sexual characteristics are normal, and genital examination is unremarkable. Which of the following is the most appropriate definition of his condition?",
+        "options": [
+            "Impotence - the inability to achieve or maintain penile erection sufficient for satisfactory sexual intercourse",
+            "Sterility - the inability to conceive a child due to defective spermatogenesis",
+            "Sexual perversion - deviation from normal sexual behavior",
+            "Frigidity - lack of sexual desire in females",
+            "Azoospermia - complete absence of spermatozoa in semen"
+        ],
+        "correct": 0,
+        "explanation": "Impotence specifically refers to the inability to achieve or maintain penile erection sufficient for satisfactory sexual intercourse, which is a functional disorder rather than a fertility issue."
+    },
+
+    // Q2 - Scenario (Correct: D)
+    {
+        "id": 2,
+        "question": "A 28-year-old woman with a history of multiple pelvic inflammatory disease episodes and two previous ectopic pregnancies presents with primary infertility for 4 years. She has regular menstrual cycles and normal hormonal profile. Her husband's semen analysis is completely normal. Diagnostic laparoscopy reveals bilateral tubal occlusion with extensive peritubal adhesions. Which of the following is the most appropriate definition of her condition?",
+        "options": [
+            "Impotence due to pelvic inflammatory disease",
+            "Sexual dysfunction causing inability to conceive",
+            "Sterilization due to tubal blockage",
+            "Sterility - the inability to conceive despite normal sexual function",
+            "Frigidity - lack of sexual response leading to infertility"
+        ],
+        "correct": 3,
+        "explanation": "Sterility is defined as the inability to conceive or produce offspring despite normal sexual function and intercourse, which is caused by organic or functional factors in either partner."
+    },
+
+    // Q3 - Theory (Correct: D)
+    {
+        "id": 3,
+        "question": "A 32-year-old man with a history of childhood mumps orchitis presents with infertility. His semen analysis shows azoospermia. His physical examination reveals small, firm testes bilaterally. Which of the following causes of sterility is most likely responsible for his condition, and how does it differ from impotence?",
+        "options": [
+            "Endocrine dysfunction causing both sterility and impotence",
+            "Psychological factors leading to erectile dysfunction",
+            "Vas deferens obstruction preventing sperm transport",
+            "Testicular failure causing sterility, while impotence is a functional disorder of erection",
+            "Genetic abnormality affecting both sperm production and sexual function"
+        ],
+        "correct": 3,
+        "explanation": "Mumps orchitis can cause testicular failure and sterility. The key difference is that sterility involves inability to conceive, while impotence involves inability to perform sexual intercourse."
+    },
+
+    // Q4 - Scenario (Correct: A)
+    {
+        "id": 4,
+        "question": "A 40-year-old man who recently had a vasectomy presents to the emergency department with severe scrotal pain and swelling. He is concerned about the legality of his sterilization procedure. He was not properly counseled before the procedure and did not sign any consent form. Which of the following is the most important medicolegal aspect that should be addressed regarding his sterilization?",
+        "options": [
+            "Informed consent must be obtained before any sterilization procedure",
+            "Sterilization is illegal under all circumstances in Pakistan",
+            "Spouses do not need to be informed about sterilization",
+            "Sterilization can be performed without consent in emergency situations",
+            "Only female sterilization requires legal formalities"
+        ],
+        "correct": 0,
+        "explanation": "Informed consent is a legal requirement before any sterilization procedure. The patient must be counseled about irreversibility, risks, benefits, and alternatives, and written consent must be obtained."
+    },
+
+    // Q5 - Scenario (Correct: D)
+    {
+        "id": 5,
+        "question": "A 45-year-old woman with a history of three cesarean sections and completed family planning requests tubal ligation. She is anxious about the procedure and asks about the medicolegal implications. Which of the following is the most appropriate legal requirement for sterilization in Pakistan?",
+        "options": [
+            "No legal formalities are required for sterilization",
+            "Only court permission is required",
+            "Only husband's consent is required",
+            "Written informed consent after proper counseling",
+            "Sterilization is prohibited by law in Pakistan"
+        ],
+        "correct": 3,
+        "explanation": "Written informed consent after proper counseling about irreversibility, risks, benefits, and alternatives is the legal requirement for sterilization in Pakistan, as per medical ethics and legal guidelines."
+    },
+
+    // Q6 - Scenario (Correct: A)
+    {
+        "id": 6,
+        "question": "A 32-year-old woman and her husband, who is diagnosed with azoospermia, consult a fertility specialist. They are considering artificial insemination using donor sperm. The couple is concerned about the legal implications of this procedure. Which of the following is the most appropriate medicolegal consideration regarding artificial insemination in Pakistan?",
+        "options": [
+            "Artificial insemination with donor sperm raises legal issues regarding paternity and legitimacy",
+            "Artificial insemination is completely legal and without any medicolegal implications",
+            "Only homologous artificial insemination is legally permissible",
+            "Donor identity must always be disclosed to the offspring",
+            "There are no legal restrictions on artificial insemination"
+        ],
+        "correct": 0,
+        "explanation": "Artificial insemination with donor sperm raises complex legal issues regarding paternity, legitimacy, and inheritance rights, as the child may not be considered legitimate under Islamic law."
+    },
+
+    // Q7 - Theory (Correct: D)
+    {
+        "id": 7,
+        "question": "A 38-year-old woman and her husband are considering surrogacy as they have been diagnosed with Asherman's syndrome. They ask about the medicolegal aspects of surrogate motherhood. Which of the following is the most accurate medicolegal statement regarding surrogacy in the Pakistani context?",
+        "options": [
+            "Surrogacy is legally recognized and regulated in Pakistan",
+            "Surrogacy is completely prohibited in Pakistan",
+            "Only gestational surrogacy is legally permissible",
+            "Surrogacy raises complex legal issues of parentage and legitimacy and is not legally recognized",
+            "Surrogate mothers have no legal rights over the child"
+        ],
+        "correct": 3,
+        "explanation": "Surrogacy is not legally recognized in Pakistan and raises complex issues of parentage, legitimacy, and inheritance rights. Islamic law does not recognize surrogacy as a valid method of reproduction."
+    },
+
+    // Q8 - Scenario (Correct: A)
+    {
+        "id": 8,
+        "question": "A 22-year-old unmarried woman presents to the forensic medicine department for examination regarding a legal case. She claims she is a virgin. On examination, the hymen shows a smooth, crescent-shaped opening with a regular free edge. Which of the following is the most appropriate finding regarding her virginity status?",
+        "options": [
+            "The presence of an intact crescentic hymen suggests virginity",
+            "The absence of hymen confirms loss of virginity",
+            "Hymenal appearance is the definitive proof of virginity",
+            "Any hymenal tear indicates loss of virginity",
+            "Virginity cannot be determined by hymenal examination"
+        ],
+        "correct": 0,
+        "explanation": "An intact crescentic hymen with a regular free edge suggests virginity, but hymenal appearance alone is not conclusive proof of virginity as it can be torn by various non-sexual causes."
+    },
+
+    // Q9 - Scenario (Correct: C)
+    {
+        "id": 9,
+        "question": "A 19-year-old woman presents with primary amenorrhea and cyclical lower abdominal pain. On examination, her external genitalia are normal, but a vaginal examination reveals a bulging hymen with a bluish discoloration. Which of the following types of hymen is most likely present in this patient, and what is its clinical significance?",
+        "options": [
+            "Annular hymen with a central opening - normal variant",
+            "Fimbriated hymen with scalloped edges",
+            "Imperforate hymen causing cryptomenorrhea",
+            "Septate hymen with a central band",
+            "Cribriform hymen with multiple small openings"
+        ],
+        "correct": 2,
+        "explanation": "Imperforate hymen presents with primary amenorrhea and cyclical abdominal pain due to accumulation of menstrual blood (cryptomenorrhea). Surgical incision is required for treatment."
+    },
+
+    // Q10 - Scenario (Correct: C)
+    {
+        "id": 10,
+        "question": "A 27-year-old woman at 10 weeks gestation presents to the emergency department with vaginal bleeding and lower abdominal pain. On examination, the cervical os is closed, and ultrasound shows a viable intrauterine pregnancy with a subchorionic hematoma. Which of the following signs of pregnancy is most relevant for her current clinical presentation?",
+        "options": [
+            "Chadwick's sign - bluish discoloration of vagina and cervix",
+            "Goodell's sign - softening of the cervix",
+            "Presumptive signs such as amenorrhea and breast changes",
+            "Hegar's sign - softening of the lower uterine segment",
+            "Positive pregnancy test as a conclusive sign"
+        ],
+        "correct": 2,
+        "explanation": "Amenorrhea, breast changes, and vaginal bleeding in early pregnancy are presumptive signs. The subchorionic hematoma indicates threatened abortion, and these signs help in clinical assessment."
+    },
+
+    // Q11 - Scenario (Correct: E)
+    {
+        "id": 11,
+        "question": "A 32-year-old woman at 32 weeks gestation presents to the emergency department with a history of blunt abdominal trauma from a motor vehicle accident. She is hemodynamically stable, and fetal heart rate is normal. Which of the following is the most conclusive sign of pregnancy that can be demonstrated in this patient?",
+        "options": [
+            "Positive urine pregnancy test",
+            "Presence of fetal movements felt by the patient",
+            "Enlarged uterus on abdominal examination",
+            "Chadwick's sign on vaginal examination",
+            "Ultrasound showing fetal parts and heartbeat"
+        ],
+        "correct": 4,
+        "explanation": "Ultrasound showing fetal parts and heartbeat is a conclusive sign of pregnancy. It provides definitive evidence of pregnancy and fetal viability, especially important after trauma."
+    },
+
+    // Q12 - Theory (Correct: B)
+    {
+        "id": 12,
+        "question": "A forensic pathologist is performing an autopsy on a 30-year-old woman who was found dead at home. She was 8 months pregnant. Which of the following is the most reliable sign of pregnancy in a dead body?",
+        "options": [
+            "Presence of hCG in blood and urine",
+            "Presence of a fetus in the uterus with fetal parts identifiable",
+            "Enlarged uterus with decidual reaction",
+            "Presence of colostrum in the breasts",
+            "Presence of striae gravidarum on the abdomen"
+        ],
+        "correct": 1,
+        "explanation": "The presence of a fetus in the uterus with identifiable fetal parts is the most conclusive and reliable sign of pregnancy in a dead body, as it provides definitive anatomical evidence."
+    },
+
+    // Q13 - Scenario (Correct: E)
+    {
+        "id": 13,
+        "question": "A 26-year-old woman presents to the emergency department with a history of violent assault. She is 34 weeks pregnant and reports severe abdominal pain. On examination, there is abdominal tenderness and uterine contractions. The fetal heart rate is 150 beats per minute. Which of the following medicolegal aspects of pregnancy is most relevant in this case?",
+        "options": [
+            "The woman can consent to treatment only if her husband gives permission",
+            "Medical treatment can be refused by the husband",
+            "The fetus has independent legal rights",
+            "The mother's health takes priority over the fetus",
+            "The assault constitutes a criminal act with medicolegal implications for both mother and fetus"
+        ],
+        "correct": 4,
+        "explanation": "Assault on a pregnant woman is a criminal offense with serious medicolegal implications. Both the mother and the viable fetus are protected under the law, and the assault constitutes a serious crime."
+    },
+
+    // Q14 - Scenario (Correct: C)
+    {
+        "id": 14,
+        "question": "A 24-year-old woman is admitted to the hospital with a history of vaginal bleeding at 14 weeks gestation. Ultrasound reveals a missed abortion. The patient is concerned about the legal implications of the procedure. Which of the following is the most appropriate definition of Isqat-e-Haml under the Pakistan Penal Code?",
+        "options": [
+            "Termination of pregnancy after 4 months of gestation",
+            "Spontaneous abortion without medical intervention",
+            "Causing miscarriage of a woman with child at any stage of pregnancy",
+            "Elective termination of pregnancy for any reason",
+            "Termination of pregnancy only before 120 days of gestation"
+        ],
+        "correct": 2,
+        "explanation": "Isqat-e-Haml under PPC refers to causing miscarriage of a woman with child at any stage of pregnancy. This covers both natural and criminal abortion, with legal implications for the person causing it."
+    },
+
+    // Q15 - Theory (Correct: B)
+    {
+        "id": 15,
+        "question": "A 29-year-old woman presents with spontaneous expulsion of products of conception at 10 weeks gestation. She wants to know if this constitutes Isqat-e-Janin under the law. Which of the following is the most accurate description of Isqat-e-Janin as per the Pakistan Penal Code?",
+        "options": [
+            "Causing miscarriage before 16 weeks of gestation",
+            "Causing miscarriage after the fetus has been quickened (after 4 months)",
+            "Any spontaneous abortion regardless of gestational age",
+            "Termination of pregnancy without medical indication",
+            "Medical abortion performed by a registered practitioner"
+        ],
+        "correct": 1,
+        "explanation": "Isqat-e-Janin refers to causing miscarriage after the fetus has been quickened, which is after 4 months of gestation. This carries a more severe penalty under the Pakistan Penal Code."
+    },
+
+    // Q16 - Theory (Correct: B)
+    {
+        "id": 16,
+        "question": "A 28-year-old woman presents to the forensic medicine department 6 hours after an alleged assault. She reports being raped by an unknown person. On examination, you notice that the hymen is intact but there is bruising on the thighs and inner thighs. Spermatozoa are not found on vaginal swabs. Which of the following is the most appropriate conclusion regarding the medical evidence in this case?",
+        "options": [
+            "Absence of spermatozoa rules out rape",
+            "Spermatozoa may be absent even in cases of rape",
+            "Intact hymen rules out the possibility of rape",
+            "Absence of injuries rules out rape",
+            "Only penetrative vaginal intercourse constitutes rape"
+        ],
+        "correct": 1,
+        "explanation": "Spermatozoa may be absent in rape cases due to various reasons including post-coital interval, use of condoms, or the perpetrator not ejaculating. Absence of spermatozoa does not rule out rape."
+    },
+
+    // Q17 - Theory (Correct: B)
+    {
+        "id": 17,
+        "question": "A 16-year-old girl presents to the emergency department after being sexually assaulted by her uncle. She reports that this has been happening for the past 6 months. Which of the following is the most appropriate definition of this crime?",
+        "options": [
+            "Rape - sexual intercourse without consent",
+            "Incest - sexual intercourse between close blood relatives",
+            "Sodomy - anal intercourse",
+            "Sexual harassment - unwanted sexual advances",
+            "Statutory rape - intercourse with a minor"
+        ],
+        "correct": 1,
+        "explanation": "Incest is defined as sexual intercourse between close blood relatives, such as uncle and niece, father and daughter, or brother and sister. This is a serious crime with severe legal and social implications."
+    },
+
+    // Q18 - Scenario (Correct: E)
+    {
+        "id": 18,
+        "question": "A 22-year-old man is brought to the police station on charges of rape. The victim, a 19-year-old woman, has identified him as the perpetrator. The medical examination of the accused is performed. Which of the following findings during the examination of the accused is most significant in establishing the commission of rape?",
+        "options": [
+            "Presence of sexually transmitted disease",
+            "Presence of pubic hair of the victim",
+            "Presence of blood on the clothes",
+            "Presence of injuries on the body",
+            "Presence of vaginal epithelial cells or semen stains on the genitalia or underwear"
+        ],
+        "correct": 4,
+        "explanation": "Presence of vaginal epithelial cells or semen stains on the genitalia or underwear of the accused provides forensic evidence linking the accused to the victim, which is significant in establishing the commission of rape."
+    },
+
+    // Q19 - Scenario (Correct: C)
+    {
+        "id": 19,
+        "question": "A 30-year-old man is charged with Zina under the Hudood Ordinance. He is married and is accused of having sexual intercourse with a woman who is not his wife. Which of the following best defines 'Muhsan' as per the Hudood Ordinance 1979?",
+        "options": [
+            "A person who has never been married",
+            "A person who is unmarried but has had sexual intercourse",
+            "A person who has had sexual intercourse in a valid marriage",
+            "A person who is married at the time of the offense",
+            "A person who is divorced and remarried"
+        ],
+        "correct": 2,
+        "explanation": "Under the Hudood Ordinance, Muhsan is defined as a person who has had sexual intercourse in a valid marriage. This status is important because the punishment for Zina is more severe for a Muhsan."
+    },
+
+    // Q20 - Scenario (Correct: E)
+    {
+        "id": 20,
+        "question": "A 25-year-old man is charged with Zina under the Hudood Ordinance. The prosecution presents four male witnesses who testify that they saw the accused and the woman committing the act of sexual intercourse. Which of the following is the most accurate statement regarding the proof of Zina in court under the Hudood Ordinance?",
+        "options": [
+            "Two male witnesses are sufficient for proof of Zina",
+            "One male and two female witnesses are sufficient",
+            "Confession of the accused is sufficient evidence",
+            "Medical evidence alone can prove Zina",
+            "Four male witnesses of good character must testify to the act of penetration"
+        ],
+        "correct": 4,
+        "explanation": "Under the Hudood Ordinance, proof of Zina requires four male witnesses of good character who testify to witnessing the act of penetration. This is an extremely stringent standard of proof."
+    },
+
+    // Q21 - Theory (Correct: B)
+    {
+        "id": 21,
+        "question": "A 35-year-old man is accused of committing Zina with a woman who is married. The offense has been reported to the police. According to the Hudood Ordinance, which of the following is the most appropriate process for the complaint to be filed?",
+        "options": [
+            "Any person can file a complaint for Zina",
+            "Only the husband of the woman can initiate proceedings",
+            "The woman herself must file the complaint",
+            "The police can file a complaint without any complainant",
+            "The court can take suo moto action in Zina cases"
+        ],
+        "correct": 1,
+        "explanation": "Under the Hudood Ordinance, in cases of Zina with a married person, only the husband of the woman can initiate proceedings by filing a complaint, as this is considered a matter affecting the family."
+    },
+
+    // Q22 - Scenario (Correct: D)
+    {
+        "id": 22,
+        "question": "A 28-year-old man is brought to the police station on charges of sodomy. He is accused of having anal intercourse with a 15-year-old boy. Which of the following is the most important step in the examination of the passive agent (the boy) in a case of sodomy?",
+        "options": [
+            "Collect urine sample for drug testing",
+            "Examine for the presence of spermatozoa in the mouth",
+            "Examine for the presence of spermatozoa in the vagina",
+            "Examine the anal region for injuries, presence of spermatozoa, and signs of penetration",
+            "Collect blood sample for HIV testing"
+        ],
+        "correct": 3,
+        "explanation": "Examination of the anal region for injuries, presence of spermatozoa, signs of penetration, and the presence of lubricants is crucial in establishing the commission of sodomy and providing forensic evidence."
+    },
+
+    // Q23 - Scenario (Correct: A)
+    {
+        "id": 23,
+        "question": "A 22-year-old man presents to the forensic medicine department after being arrested for exhibitionism. He was caught exposing his genitals to women in a public park. He reports feeling a sexual thrill from this act. Which of the following best defines this sexual perversion?",
+        "options": [
+            "Exhibitionism - exposing genitals to strangers for sexual gratification",
+            "Voyeurism - observing others in sexual acts",
+            "Fetishism - sexual attraction to inanimate objects",
+            "Sadism - deriving sexual pleasure from inflicting pain",
+            "Masochism - deriving sexual pleasure from receiving pain"
+        ],
+        "correct": 0,
+        "explanation": "Exhibitionism is a paraphilic disorder characterized by the recurrent and intense sexual arousal from exposing one's genitals to unsuspecting strangers, often without consent."
+    },
+
+    // Q24 - Scenario (Correct: E)
+    {
+        "id": 24,
+        "question": "A 30-year-old man is brought to the emergency department by police after being arrested for bestiality. He was found engaging in sexual intercourse with a cow on his farm. Which of the following is the most appropriate definition of this sexual offense?",
+        "options": [
+            "Sodomy - anal intercourse with any person",
+            "Buccal coitus - oral sexual acts",
+            "Urolagnia - sexual arousal from urine",
+            "Frotteurism - sexual arousal from touching",
+            "Bestiality - sexual intercourse between a human and an animal"
+        ],
+        "correct": 4,
+        "explanation": "Bestiality is defined as sexual intercourse or sexual activity between a human and an animal. It is considered a sexual offense and is illegal in most jurisdictions."
+    },
+
+    // Q25 - Scenario (Correct: C)
+    {
+        "id": 25,
+        "question": "A 32-year-old woman presents to the emergency department with severe vaginal bleeding and abdominal pain. She admits to having undergone an illegal abortion procedure at a non-medical facility. On examination, there is evidence of uterine perforation and sepsis. Which of the following is the most important difference between natural and criminal abortion that the forensic expert should document?",
+        "options": [
+            "Presence of fetal parts in the uterus",
+            "Timing of abortion in relation to pregnancy",
+            "Presence of instrumentation injuries and signs of interference",
+            "Amount of blood loss during the abortion",
+            "Gestational age of the fetus"
+        ],
+        "correct": 2,
+        "explanation": "Criminal abortion is characterized by signs of interference such as instrumentation injuries, uterine perforation, cervical lacerations, and the presence of foreign bodies, while natural abortion lacks these findings."
+    },
+	
+	
+    // Q1 - Scenario (Correct: A)
+    {
+        "id": 1,
+        "question": "A 30-year-old woman presents to the forensic medicine department for examination. She claims she has never had sexual intercourse and is a virgin. On examination, the hymen is intact with a crescentic opening. She has no other signs of sexual activity. Which of the following is the most accurate statement regarding the medicolegal significance of this finding?",
+        "options": [
+            "An intact crescentic hymen is suggestive but not conclusive proof of virginity",
+            "The hymen must be completely intact without any opening to prove virginity",
+            "Virginity can only be proven by the absence of spermatozoa",
+            "Hymenal examination is the gold standard for determining virginity",
+            "Virginity cannot be determined by any physical examination"
+        ],
+        "correct": 0,
+        "explanation": "An intact hymen with a crescentic opening suggests virginity but is not conclusive proof, as the hymen can be torn by non-sexual causes such as trauma, sports, or medical procedures."
+    },
+
+    // Q2 - Scenario (Correct: D)
+    {
+        "id": 2,
+        "question": "A 25-year-old woman with a history of repeated sexual abuse presents to the forensic clinic. She has been examined multiple times before. The hymen shows old healed tears at 4 and 8 o'clock positions. She has a deep transverse vaginal sulcus. Which of the following findings is most significant in determining previous vaginal penetration?",
+        "options": [
+            "Presence of an intact hymen",
+            "Absence of spermatozoa on vaginal swabs",
+            "Presence of vaginal discharge",
+            "Healed hymenal tears and vaginal sulcus",
+            "Presence of genital warts"
+        ],
+        "correct": 3,
+        "explanation": "Healed hymenal tears and a deep transverse vaginal sulcus are significant findings indicating previous vaginal penetration. The presence of healed tears suggests repeated or previous sexual activity."
+    },
+
+    // Q3 - Theory (Correct: D)
+    {
+        "id": 3,
+        "question": "A 28-year-old man presents with inability to achieve pregnancy with his wife for 3 years. Semen analysis shows azoospermia. On examination, he has normal secondary sexual characteristics and testicular size. Which of the following is the most likely cause of sterility in this patient, and how does it differ from impotence?",
+        "options": [
+            "Endocrine disorder affecting both fertility and sexual function",
+            "Psychological factor causing both conditions",
+            "Vas deferens obstruction causing sterility",
+            "Obstructive azoospermia causing sterility, while impotence affects sexual performance",
+            "Genetic abnormality causing testicular failure"
+        ],
+        "correct": 3,
+        "explanation": "Obstructive azoospermia causes sterility due to blockage of sperm transport, while impotence is the inability to achieve or maintain erection for sexual intercourse. These are distinct conditions."
+    },
+
+    // Q4 - Scenario (Correct: A)
+    {
+        "id": 4,
+        "question": "A 32-year-old man with a history of diabetes mellitus and hypertension presents with erectile dysfunction for 6 months. He is unable to achieve erection sufficient for intercourse. His wife is concerned about the medicolegal implications. Which of the following is the most appropriate definition of his condition and its medicolegal significance?",
+        "options": [
+            "Impotence - a condition that may affect validity of marriage and paternity claims",
+            "Sterility - a condition that has no legal implications",
+            "Sexual perversion - requiring psychiatric evaluation",
+            "Normal physiological decline with age",
+            "Temporary condition requiring no medicolegal consideration"
+        ],
+        "correct": 0,
+        "explanation": "Impotence is a condition that has significant medicolegal implications, including affecting the validity of marriage, paternity claims, and can be grounds for annulment of marriage."
+    },
+
+    // Q5 - Scenario (Correct: D)
+    {
+        "id": 5,
+        "question": "A 28-year-old woman presents with primary infertility for 3 years. She has regular menstrual cycles and no history of pelvic infections. Her husband has a normal semen analysis. Diagnostic workup reveals bilateral tubal obstruction. Which of the following is the most appropriate statement regarding her condition?",
+        "options": [
+            "She has impotence due to psychological factors",
+            "She has frigidity affecting her fertility",
+            "She has sterilization due to tubal blockage",
+            "She has sterility due to tubal obstruction",
+            "She has normal fertility despite tubal obstruction"
+        ],
+        "correct": 3,
+        "explanation": "Sterility is the inability to conceive despite normal sexual function. Tubal obstruction causes sterility by preventing the meeting of sperm and egg, while sexual function remains intact."
+    },
+
+    // Q6 - Scenario (Correct: A)
+    {
+        "id": 6,
+        "question": "A 40-year-old man with a history of chronic alcoholism and liver cirrhosis presents with complaints of progressive loss of libido and erectile dysfunction for 2 years. He is concerned about his marital relationship and potential legal implications. Which of the following is the most likely cause of impotence in this patient?",
+        "options": [
+            "Endocrine dysfunction due to chronic liver disease",
+            "Psychological factors related to stress",
+            "Peripheral vascular disease",
+            "Neurological disorder",
+            "Medication side effects"
+        ],
+        "correct": 0,
+        "explanation": "Chronic liver disease causes endocrine dysfunction including decreased testosterone production, leading to impotence. This has medicolegal implications regarding marital obligations and paternity."
+    },
+
+    // Q7 - Theory (Correct: D)
+    {
+        "id": 7,
+        "question": "A couple presents to the fertility clinic considering artificial insemination using donor sperm. They ask about the legal status of the resulting child. Which of the following is the most accurate medicolegal aspect of artificial insemination with donor sperm in Pakistan?",
+        "options": [
+            "The child is considered legitimate and has full inheritance rights",
+            "The donor has no legal rights or obligations",
+            "The husband is automatically considered the legal father",
+            "The child may not be considered legitimate under Islamic law",
+            "Artificial insemination is completely prohibited in Pakistan"
+        ],
+        "correct": 3,
+        "explanation": "Artificial insemination with donor sperm raises complex legal issues as the child may not be considered legitimate under Islamic law, affecting inheritance rights and lineage."
+    },
+
+    // Q8 - Scenario (Correct: A)
+    {
+        "id": 8,
+        "question": "A 35-year-old woman and her husband are considering surrogacy as they have been unable to conceive. They are asking about the legal implications of surrogacy in Pakistan. Which of the following is the most accurate medicolegal statement regarding surrogacy in Pakistan?",
+        "options": [
+            "Surrogacy is not legally recognized and raises complex issues of parentage",
+            "Surrogacy is legally regulated with clear guidelines",
+            "Only traditional surrogacy is permissible under Pakistani law",
+            "Gestational surrogacy is completely legal and recognized",
+            "Surrogacy has no legal implications in Pakistan"
+        ],
+        "correct": 0,
+        "explanation": "Surrogacy is not legally recognized in Pakistan and raises complex issues regarding parentage, legitimacy, and inheritance rights. The child's legal status remains ambiguous under Pakistani law."
+    },
+
+    // Q9 - Scenario (Correct: C)
+    {
+        "id": 9,
+        "question": "A 19-year-old woman presents with severe lower abdominal pain and vomiting for 2 days. She is sexually active and has missed her last menstrual period. On examination, she has a tender abdomen and cervical motion tenderness. A urine pregnancy test is positive. Which of the following signs of pregnancy is most relevant in this clinical scenario?",
+        "options": [
+            "Presumptive signs like breast tenderness",
+            "Probable signs like uterine enlargement",
+            "Conclusive signs requiring ultrasound confirmation",
+            "Positive pregnancy test as a probable sign",
+            "Chadwick's sign on vaginal examination"
+        ],
+        "correct": 2,
+        "explanation": "In this scenario of possible ectopic pregnancy, conclusive signs of pregnancy require ultrasound confirmation. A positive pregnancy test and clinical signs require further investigation."
+    },
+
+    // Q10 - Scenario (Correct: C)
+    {
+        "id": 10,
+        "question": "A 34-year-old woman at 28 weeks gestation presents with vaginal bleeding and abdominal pain. She has a history of placenta previa. Ultrasound confirms placenta previa with partial placental abruption. Which of the following medicolegal aspects is most relevant in managing this case?",
+        "options": [
+            "The woman cannot give consent without her husband",
+            "Religious objections to blood transfusion must be respected",
+            "Immediate intervention to save mother and fetus is legally permissible",
+            "Fetal rights supersede maternal rights in Pakistan",
+            "Only cesarean section is legally permissible in this case"
+        ],
+        "correct": 2,
+        "explanation": "Immediate medical intervention to save both mother and fetus is legally permissible in obstetric emergencies. The principles of medical necessity and informed consent apply."
+    },
+
+    // Q11 - Scenario (Correct: E)
+    {
+        "id": 11,
+        "question": "A 26-year-old woman is brought to the emergency department after a car accident. She is 32 weeks pregnant and is unconscious. The obstetrician recommends emergency cesarean section to save both mother and fetus. Which of the following is the most appropriate medicolegal consideration in this situation?",
+        "options": [
+            "Surgery cannot be performed without consent from the husband",
+            "The woman's advance directive must be followed",
+            "Fetal rights take precedence over maternal consent",
+            "Religious authorities must be consulted first",
+            "Emergency treatment can be provided under the doctrine of implied consent"
+        ],
+        "correct": 4,
+        "explanation": "In medical emergencies where the patient is unconscious, treatment can be provided under the doctrine of implied consent to prevent death or serious harm to the patient and viable fetus."
+    },
+
+    // Q12 - Theory (Correct: B)
+    {
+        "id": 12,
+        "question": "A forensic pathologist is conducting an autopsy on a 28-year-old pregnant woman who died suddenly. The fetus is 24 weeks gestation. Which of the following findings would most reliably indicate the pregnancy was ongoing at the time of death?",
+        "options": [
+            "Presence of hCG in the blood",
+            "Identification of a viable fetus with signs of live birth",
+            "Enlarged uterus with decidua",
+            "Presence of colostrum in breasts",
+            "Presence of striae gravidarum"
+        ],
+        "correct": 1,
+        "explanation": "Identification of a viable fetus with signs of live birth (such as the fetus being in the uterus with a heartbeat at the time of death) is the most reliable indicator of ongoing pregnancy at the time of death."
+    },
+
+    // Q13 - Scenario (Correct: E)
+    {
+        "id": 13,
+        "question": "A 24-year-old woman with a history of recurrent miscarriages is admitted with vaginal bleeding at 12 weeks gestation. The fetal heartbeat is absent on ultrasound. She is diagnosed with missed abortion. She is concerned about the legal implications. Which of the following is the most accurate statement regarding Isqat-e-Haml under PPC in this case?",
+        "options": [
+            "This does not constitute Isqat-e-Haml as the fetus is dead",
+            "Isqat-e-Haml only applies after 16 weeks",
+            "Medical intervention is considered criminal abortion",
+            "The husband must give consent for the procedure",
+            "This is a natural abortion and does not fall under Isqat-e-Haml"
+        ],
+        "correct": 4,
+        "explanation": "Natural or spontaneous abortion (missed abortion) does not fall under Isqat-e-Haml as it occurs without external intervention. Medical management of the condition is legally permissible."
+    },
+
+    // Q14 - Scenario (Correct: C)
+    {
+        "id": 14,
+        "question": "A 22-year-old woman presents to the emergency department with heavy vaginal bleeding after taking medication to terminate her pregnancy. She is 10 weeks gestation and did not consult a doctor. She is now hemodynamically unstable. Which of the following is the most appropriate medicolegal aspect regarding this case?",
+        "options": [
+            "This is a natural abortion requiring no legal action",
+            "The woman cannot be treated without police permission",
+            "This may constitute criminal abortion under Isqat-e-Haml and requires reporting",
+            "The medication is legal for termination of pregnancy",
+            "Only the provider of the medication is liable"
+        ],
+        "correct": 2,
+        "explanation": "Termination of pregnancy without medical indication and without proper medical supervision may constitute criminal abortion under the Pakistan Penal Code and requires reporting to legal authorities."
+    },
+
+    // Q15 - Theory (Correct: B)
+    {
+        "id": 15,
+        "question": "A 36-year-old woman presents 3 days after delivery with fever, lower abdominal pain, and foul-smelling vaginal discharge. She delivered at home with the help of a traditional birth attendant. Which of the following signs of recent delivery in the living is most significant in this case?",
+        "options": [
+            "Presence of lochia",
+            "Fever and uterine tenderness indicating possible infection",
+            "Engorged breasts",
+            "Abdominal striae",
+            "Soft and enlarged uterus"
+        ],
+        "correct": 1,
+        "explanation": "Fever with uterine tenderness and foul-smelling discharge in a postpartum woman indicates possible uterine infection, which is a significant sign of recent delivery requiring immediate medical attention."
+    },
+
+    // Q16 - Theory (Correct: B)
+    {
+        "id": 16,
+        "question": "A 32-year-old woman is brought to the forensic medicine department for examination. She claims she was raped 5 days ago. On examination, there are no fresh injuries, but she has a healed hymenal tear. Which of the following findings would most reliably indicate recent intercourse?",
+        "options": [
+            "Presence of motile spermatozoa on vaginal swab",
+            "Presence of non-motile spermatozoa with seminal fluid",
+            "Presence of vaginal epithelial cells",
+            "Presence of genital injuries",
+            "Positive pregnancy test"
+        ],
+        "correct": 1,
+        "explanation": "Non-motile spermatozoa can survive for up to 5-7 days in the female genital tract. Their presence along with seminal fluid indicates recent intercourse, even in the absence of fresh injuries."
+    },
+
+    // Q17 - Theory (Correct: B)
+    {
+        "id": 17,
+        "question": "A 45-year-old man is accused of having sexual intercourse with a minor. He claims it was consensual. The minor is 15 years old. Which of the following is the most appropriate legal implication under Pakistani law?",
+        "options": [
+            "Consent is valid if the minor agrees",
+            "Sexual intercourse with a minor constitutes statutory rape regardless of consent",
+            "Only physical force constitutes rape",
+            "Marriage to the minor legalizes the intercourse",
+            "There are no legal protections for minors in Pakistan"
+        ],
+        "correct": 1,
+        "explanation": "Under Pakistani law, sexual intercourse with a minor (under 18 years) constitutes statutory rape regardless of consent. This is a serious offense with severe legal consequences."
+    },
+
+    // Q18 - Scenario (Correct: E)
+    {
+        "id": 18,
+        "question": "A 29-year-old man is arrested on charges of rape. The victim is a 22-year-old woman. During the examination of the accused, which of the following findings would be most significant in establishing the commission of the offense?",
+        "options": [
+            "Presence of pubic hair",
+            "Presence of normal genitalia",
+            "Absence of injuries on the accused",
+            "Presence of sexually transmitted disease",
+            "Presence of vaginal epithelial cells on the penis"
+        ],
+        "correct": 4,
+        "explanation": "Presence of vaginal epithelial cells on the penis of the accused is strong forensic evidence linking the accused to the victim and the commission of rape."
+    },
+
+    // Q19 - Scenario (Correct: C)
+    {
+        "id": 19,
+        "question": "A 38-year-old man is charged with Zina under the Hudood Ordinance. He is a married man with children. The prosecution alleges he had sexual intercourse with a woman who is not his wife. Which of the following best defines his status as 'Muhsan' under the Hudood Ordinance?",
+        "options": [
+            "He is Muhsan because he is married",
+            "He is Muhsan because he has children",
+            "He is Muhsan because he has had sexual intercourse in a valid marriage",
+            "He is Muhsan because he is above 30 years of age",
+            "He is Muhsan because he is the head of the household"
+        ],
+        "correct": 2,
+        "explanation": "Under the Hudood Ordinance, Muhsan is defined as a person who has had sexual intercourse in a valid marriage. This status carries a more severe punishment for Zina."
+    },
+
+    // Q20 - Scenario (Correct: E)
+    {
+        "id": 20,
+        "question": "A 34-year-old woman reports to the police that she was raped by her brother-in-law. She is married and has been living with her husband's family. Which of the following is the most appropriate medicolegal aspect of this case regarding consent?",
+        "options": [
+            "Marriage eliminates the possibility of rape",
+            "She cannot allege rape against a family member",
+            "Consent is assumed in marriage",
+            "The husband's consent is required for filing charges",
+            "Rape can be committed by anyone, regardless of relationship"
+        ],
+        "correct": 4,
+        "explanation": "Rape can be committed by any person, regardless of the relationship to the victim. Marriage or family relationship does not constitute consent, and the offense can be committed by any individual."
+    },
+
+    // Q21 - Theory (Correct: B)
+    {
+        "id": 21,
+        "question": "A 40-year-old man is charged with sodomy with a 16-year-old boy. The boy has been examined and anal injuries are noted. Which of the following is the most important step in examining the passive agent in a case of sodomy?",
+        "options": [
+            "Collect blood sample for HIV testing",
+            "Document injuries and collect swabs from the anal region for forensic evidence",
+            "Examine for the presence of spermatozoa in the mouth",
+            "Collect urine sample for drug screening",
+            "Examine for the presence of genital warts"
+        ],
+        "correct": 1,
+        "explanation": "Documentation of injuries and collection of swabs from the anal region for spermatozoa and seminal fluid is the most important step in examining the passive agent in sodomy cases."
+    },
+
+    // Q22 - Scenario (Correct: D)
+    {
+        "id": 22,
+        "question": "A 26-year-old man is arrested for engaging in sexual intercourse with his neighbor's cow. The act was witnessed by several people. Which of the following is the most accurate definition of this offense?",
+        "options": [
+            "Sodomy - anal intercourse with another person",
+            "Frotteurism - touching for sexual gratification",
+            "Voyeurism - observing others in sexual acts",
+            "Bestiality - sexual intercourse between a human and an animal",
+            "Urolagnia - deriving sexual pleasure from urine"
+        ],
+        "correct": 3,
+        "explanation": "Bestiality is defined as sexual intercourse or sexual activity between a human and an animal. This is a serious offense and is illegal in Pakistan under the Pakistan Penal Code."
+    },
+
+    // Q23 - Scenario (Correct: A)
+    {
+        "id": 23,
+        "question": "A 24-year-old man is brought to the forensic medicine department by police after being caught watching a woman through her bedroom window. He admits to deriving sexual pleasure from watching her undress. Which of the following best defines this sexual perversion?",
+        "options": [
+            "Voyeurism - observing unsuspecting people in sexual acts or states of undress",
+            "Exhibitionism - exposing genitals to strangers",
+            "Fetishism - sexual attraction to inanimate objects",
+            "Sadism - deriving pleasure from inflicting pain",
+            "Masochism - deriving pleasure from receiving pain"
+        ],
+        "correct": 0,
+        "explanation": "Voyeurism is a paraphilic disorder characterized by sexual arousal from observing unsuspecting people who are nude or engaging in sexual activity, often without their knowledge or consent."
+    },
+
+    // Q24 - Scenario (Correct: E)
+    {
+        "id": 24,
+        "question": "A 42-year-old man presents to the forensic clinic after being arrested for urinating on a woman in a public park. He reports deriving sexual pleasure from this act. Which of the following best defines this sexual perversion?",
+        "options": [
+            "Exhibitionism - exposing genitals in public",
+            "Frotteurism - touching for sexual gratification",
+            "Transvestism - deriving pleasure from cross-dressing",
+            "Sadism - deriving pleasure from inflicting pain",
+            "Urolagnia - deriving sexual pleasure from urine or urination"
+        ],
+        "correct": 4,
+        "explanation": "Urolagnia is a paraphilia characterized by sexual arousal from urine or urination, including being urinated on or urinating on others. It is considered a sexual perversion."
+    },
+
+    // Q25 - Scenario (Correct: C)
+    {
+        "id": 25,
+        "question": "A 33-year-old woman presents to the emergency department with severe abdominal pain and bleeding after a clandestine abortion. She admits to having the procedure done at an unregistered clinic. On examination, there is evidence of cervical laceration and uterine perforation. Which of the following is the most important distinguishing feature between natural and criminal abortion in this case?",
+        "options": [
+            "The presence of fetal parts",
+            "The gestational age of the fetus",
+            "The presence of instrumentation injuries and cervical lacerations",
+            "The amount of vaginal bleeding",
+            "The presence of infection"
+        ],
+        "correct": 2,
+        "explanation": "The presence of instrumentation injuries, cervical lacerations, and uterine perforation strongly suggests criminal or induced abortion rather than natural abortion, which lacks these findings of external interference."
+    },
+	
+    // Q1 - Scenario (Correct: A)
+    {
+        "id": 1,
+        "question": "A 29-year-old woman presents to the forensic medicine department for evaluation of a legal case regarding legitimacy of her child. She claims the child was born 9 months after her marriage. However, her husband alleges the child is not his. The child was born at term with normal birth weight. Which of the following is the most accurate statement regarding the presumption of legitimacy under Pakistani law?",
+        "options": [
+            "A child born within 6 to 10 lunar months after marriage is presumed legitimate",
+            "A child born exactly 9 months after marriage is always considered legitimate",
+            "Legitimacy can only be established through DNA testing",
+            "The husband's denial automatically proves illegitimacy",
+            "Legitimacy has no medicolegal significance in Pakistan"
+        ],
+        "correct": 0,
+        "explanation": "Under Pakistani law, a child born within 6 to 10 lunar months after marriage is presumed legitimate. This is based on the minimum and maximum periods of gestation recognized under Islamic law."
+    },
+
+    // Q2 - Scenario (Correct: D)
+    {
+        "id": 2,
+        "question": "A 34-year-old woman delivered a baby 7 months after her marriage. The husband claims the child is illegitimate as the gestation period was less than 9 months. The child is healthy with normal development. Which of the following is the most appropriate statement regarding the legitimacy of this child under Pakistani law?",
+        "options": [
+            "The child is definitely illegitimate as gestation was less than 9 months",
+            "The child's legitimacy depends on the mother's testimony",
+            "DNA testing is mandatory in all such cases",
+            "The child is presumed legitimate if born within 6 lunar months of marriage",
+            "The child can only be considered legitimate after court proceedings"
+        ],
+        "correct": 3,
+        "explanation": "Under Pakistani law, a child born within 6 lunar months of marriage is presumed legitimate, as this is the minimum viable gestation period. The child born at 7 months would be considered legitimate."
+    },
+
+    // Q3 - Theory (Correct: D)
+    {
+        "id": 3,
+        "question": "A 27-year-old woman delivered twins 5 months after her marriage. She claims she conceived before marriage, which was consummated on the wedding night. The husband denies paternity. Which of the following is the most accurate medicolegal statement regarding the legitimacy of these children?",
+        "options": [
+            "Both children are legitimate as they were born in wedlock",
+            "Only the first twin is legitimate",
+            "The children's legitimacy depends on the mother's statements",
+            "Children born less than 6 lunar months after marriage are considered illegitimate",
+            "Twin pregnancies have different legal considerations"
+        ],
+        "correct": 3,
+        "explanation": "Under Pakistani law, children born less than 6 lunar months after marriage are considered illegitimate, as this is the minimum viable gestation period. The mother's claims regarding pre-marital conception support illegitimacy."
+    },
+
+    // Q4 - Scenario (Correct: A)
+    {
+        "id": 4,
+        "question": "A 32-year-old woman presents to the forensic medicine department regarding her child's legitimacy. Her husband has been away for 2 years and just returned. She delivered a baby 3 months after his return. The husband claims the child is not his. Which of the following is the most appropriate medicolegal consideration regarding this case?",
+        "options": [
+            "A child born within 6 months of husband's return is presumed legitimate",
+            "The child must be DNA tested to determine paternity",
+            "The husband's absence automatically makes the child illegitimate",
+            "Only the mother's testimony can establish legitimacy",
+            "The child can never be considered legitimate in this case"
+        ],
+        "correct": 0,
+        "explanation": "Under Pakistani law, a child born within 6 lunar months of the husband's return is presumed legitimate, as this is the minimum gestation period. The child's legitimacy is established by law."
+    },
+
+    // Q5 - Scenario (Correct: D)
+    {
+        "id": 5,
+        "question": "A 31-year-old woman is seeking dissolution of marriage. She claims her husband is impotent and has been unable to consummate the marriage for 2 years. She has no children. Which of the following is the most appropriate medicolegal ground for nullity or dissolution of marriage in this case?",
+        "options": [
+            "Impotence is not a valid ground for dissolution of marriage",
+            "Only infertility is a valid ground for dissolution",
+            "The woman must wait 5 years before seeking dissolution",
+            "Impotence is a valid ground for annulment of marriage",
+            "Dissolution can only be granted if the husband consents"
+        ],
+        "correct": 3,
+        "explanation": "Impotence is a valid ground for annulment or dissolution of marriage under Pakistani law, as it prevents consummation of marriage, which is a fundamental requirement of marriage."
+    },
+
+    // Q6 - Scenario (Correct: A)
+    {
+        "id": 6,
+        "question": "A 29-year-old man presents to the forensic medicine department. His wife has filed for dissolution of marriage on grounds of cruelty and desertion. He wants to know his legal rights regarding the custody of their 2-year-old child. Which of the following is the most accurate medicolegal statement regarding custody/affiliation in Pakistan?",
+        "options": [
+            "The mother is generally given custody of children under 7 years of age",
+            "The father always retains custody of all children",
+            "Custody is always awarded to the paternal grandparents",
+            "The court decides based solely on financial capacity",
+            "Custody has no legal basis in Pakistani law"
+        ],
+        "correct": 0,
+        "explanation": "Under Pakistani law, custody of children under 7 years (hizanat) is generally awarded to the mother, as the child's best interests are prioritized. This is based on Islamic principles."
+    },
+
+    // Q7 - Theory (Correct: D)
+    {
+        "id": 7,
+        "question": "A 35-year-old woman is seeking adoption of her sister's child who has been orphaned. The child is 4 years old. She is concerned about the legal implications of affiliation/adoption. Which of the following is the most appropriate medicolegal statement regarding adoption in Pakistan?",
+        "options": [
+            "Adoption is completely legal and recognized in Pakistan",
+            "Only full adoption with change of surname is permitted",
+            "Adoption is prohibited under all circumstances in Pakistan",
+            "Adoption is not legally recognized but guardianship is permitted",
+            "Adoption has the same legal status as biological parenthood"
+        ],
+        "correct": 3,
+        "explanation": "Adoption (with change of lineage) is not legally recognized in Pakistan, but guardianship (kafalah) is permitted under Islamic law. The child's lineage and inheritance rights remain with the biological parents."
+    },
+
+    // Q8 - Scenario (Correct: A)
+    {
+        "id": 8,
+        "question": "A 41-year-old woman presents with a history of 6 pregnancies, all ending in spontaneous abortions. She is currently 8 weeks pregnant and is concerned about the possibility of superfetation as she has irregular menstrual cycles. Which of the following best defines superfetation and its medicolegal significance?",
+        "options": [
+            "Superfetation is the fertilization of two ova during different menstrual cycles in the same pregnancy, raising issues of legitimacy and paternity",
+            "Superfetation is the development of twins from a single ovum",
+            "Superfetation has no medicolegal significance",
+            "Superfetation only occurs in animals, not humans",
+            "Superfetation is a normal variation with no legal implications"
+        ],
+        "correct": 0,
+        "explanation": "Superfetation involves fertilization of ova from different menstrual cycles in the same pregnancy, which can raise complex issues of legitimacy and paternity if the children have different fathers."
+    },
+
+    // Q9 - Scenario (Correct: C)
+    {
+        "id": 9,
+        "question": "A 28-year-old woman presents with a history of 2 previous ectopic pregnancies and 1 spontaneous abortion. She is now 6 weeks pregnant and is concerned about the viability of her pregnancy. Which of the following is the most appropriate statement regarding the presumptive signs of pregnancy in this patient?",
+        "options": [
+            "Amenorrhea is a conclusive sign of pregnancy",
+            "Breast changes are diagnostic of pregnancy",
+            "Presumptive signs like amenorrhea and nausea are suggestive but not conclusive",
+            "Positive pregnancy test confirms pregnancy definitively",
+            "Fetal movements are the earliest signs of pregnancy"
+        ],
+        "correct": 2,
+        "explanation": "Presumptive signs of pregnancy such as amenorrhea, nausea, and breast changes are suggestive but not conclusive. Confirmation requires ultrasound or detection of fetal heart sounds."
+    },
+
+    // Q10 - Scenario (Correct: C)
+    {
+        "id": 10,
+        "question": "A 33-year-old woman at 16 weeks gestation presents with abdominal pain and vaginal bleeding. On examination, the cervix is closed and the uterus is enlarged consistent with gestational age. Fetal heartbeat is detected on Doppler. Which of the following signs of pregnancy is most relevant for confirming the viability of this pregnancy?",
+        "options": [
+            "Presumptive signs such as breast tenderness",
+            "Probable signs like Hegar's sign",
+            "Conclusive signs like fetal heartbeat detected on ultrasound",
+            "Positive pregnancy test",
+            "Presence of striae gravidarum"
+        ],
+        "correct": 2,
+        "explanation": "Detection of fetal heartbeat on ultrasound is a conclusive sign of pregnancy and confirms fetal viability. This is more reliable than presumptive or probable signs."
+    },
+
+    // Q11 - Scenario (Correct: E)
+    {
+        "id": 11,
+        "question": "A 26-year-old pregnant woman at 34 weeks gestation is brought to the emergency department with a history of fall from stairs. She has abdominal pain but no vaginal bleeding. Fetal heart rate is 140 beats per minute. Which of the following medicolegal aspects of pregnancy is most relevant in this case?",
+        "options": [
+            "She cannot consent to treatment without her husband",
+            "The fetus has no legal rights in Pakistan",
+            "Only the mother's health can be considered",
+            "The injury is not significant for medicolegal purposes",
+            "Any injury to a pregnant woman with viable fetus has medicolegal implications"
+        ],
+        "correct": 4,
+        "explanation": "Injury to a pregnant woman with a viable fetus has serious medicolegal implications. Both the mother and the fetus are legally protected, and the assault constitutes a criminal offense."
+    },
+
+    // Q12 - Theory (Correct: B)
+    {
+        "id": 12,
+        "question": "A 30-year-old woman is found dead at home. She was 20 weeks pregnant. Autopsy reveals a well-formed fetus in the uterus. Which of the following is the most reliable sign of pregnancy in a dead body?",
+        "options": [
+            "Presence of hCG in postmortem blood",
+            "Presence of an identifiable fetus in the uterus",
+            "Enlarged uterus with decidual reaction",
+            "Presence of colostrum in the breasts",
+            "Presence of striae gravidarum on the abdomen"
+        ],
+        "correct": 1,
+        "explanation": "The presence of an identifiable fetus in the uterus is the most reliable sign of pregnancy in a dead body, as it provides direct anatomical confirmation of pregnancy."
+    },
+
+    // Q13 - Scenario (Correct: E)
+    {
+        "id": 13,
+        "question": "A 23-year-old woman presents to the emergency department with vaginal bleeding and severe abdominal pain. She is 14 weeks pregnant. Ultrasound reveals an intrauterine fetal demise. She is diagnosed with a missed abortion requiring intervention. Which of the following is the most accurate statement regarding Isqat-e-Janin as per PPC in this case?",
+        "options": [
+            "This constitutes Isqat-e-Janin as the fetus is dead",
+            "Isqat-e-Janin only applies to live fetuses",
+            "Medical evacuation is considered criminal abortion",
+            "The husband must give written consent for the procedure",
+            "This is a natural abortion and does not constitute Isqat-e-Janin"
+        ],
+        "correct": 4,
+        "explanation": "Isqat-e-Janin under PPC refers to criminal abortion, not natural or spontaneous abortion. The evacuation of a dead fetus is a medical procedure, not a criminal offense."
+    },
+
+    // Q14 - Scenario (Correct: C)
+    {
+        "id": 14,
+        "question": "A 28-year-old woman is brought to the emergency department after a violent assault. She is 26 weeks pregnant and is experiencing uterine contractions. The obstetrician determines that immediate delivery is necessary to save both mother and fetus. Which of the following is the most appropriate medicolegal consideration in this situation?",
+        "options": [
+            "Delivery cannot be performed without the husband's consent",
+            "The woman's consent is invalid during labor",
+            "Emergency medical intervention is legally permissible to save both lives",
+            "The fetus's rights take precedence over the mother's",
+            "Religious authorities must be consulted before any intervention"
+        ],
+        "correct": 2,
+        "explanation": "In medical emergencies where immediate intervention is required to save mother and fetus, treatment can be provided under the principle of medical necessity and implied consent."
+    },
+
+    // Q15 - Theory (Correct: B)
+    {
+        "id": 15,
+        "question": "A 25-year-old woman delivered her baby 24 hours ago. She has developed fever, chills, and severe abdominal pain. On examination, the uterus is tender and boggy. Which of the following signs of recent delivery in the living is most concerning and requires urgent medicolegal documentation?",
+        "options": [
+            "Presence of lochia",
+            "Fever with uterine tenderness indicating puerperal sepsis",
+            "Breast engorgement",
+            "Soft and enlarged uterus",
+            "Presence of episiotomy stitches"
+        ],
+        "correct": 1,
+        "explanation": "Fever with uterine tenderness in the postpartum period indicates puerperal sepsis, a serious complication requiring immediate medical attention and medicolegal documentation."
+    },
+
+    // Q16 - Theory (Correct: B)
+    {
+        "id": 16,
+        "question": "A forensic pathologist is performing an autopsy on a woman who died 48 hours after delivery. Which of the following signs would most reliably indicate that the woman had recently delivered?",
+        "options": [
+            "Presence of abdominal striae",
+            "Enlarged, soft uterus with lochial discharge",
+            "Presence of colostrum in breasts",
+            "Presence of episiotomy stitches",
+            "Presence of linea nigra"
+        ],
+        "correct": 1,
+        "explanation": "An enlarged, soft uterus with lochial discharge is the most reliable sign of recent delivery in a dead body, indicating postpartum involution has not yet occurred."
+    },
+
+    // Q17 - Theory (Correct: B)
+    {
+        "id": 17,
+        "question": "A 37-year-old woman with a history of 3 previous cesarean sections is 38 weeks pregnant and in active labor. She is requesting for a vaginal delivery. The obstetrician is concerned about uterine rupture. Which of the following is the most appropriate medicolegal consideration regarding the management of delivery in this case?",
+        "options": [
+            "The patient's request for vaginal delivery must be honored",
+            "The obstetrician must document the risks and obtain informed consent",
+            "The husband must decide the mode of delivery",
+            "Only cesarean section is legally permissible",
+            "The hospital administration must approve the delivery mode"
+        ],
+        "correct": 1,
+        "explanation": "The obstetrician must document the risks of vaginal delivery after previous cesarean sections and obtain informed consent, ensuring the patient understands the potential complications."
+    },
+
+    // Q18 - Scenario (Correct: E)
+    {
+        "id": 18,
+        "question": "A 32-year-old woman is brought to the emergency department after attempting to perform a self-induced abortion at home. She is 12 weeks pregnant. On examination, there is severe vaginal bleeding and a foreign body in the cervical canal. Which of the following is the most important medicolegal step in managing this case?",
+        "options": [
+            "Treat the patient and discharge without reporting",
+            "Inform the husband only",
+            "Document findings and treat the patient",
+            "Report the case to the police immediately",
+            "Document findings, treat the patient, and report to legal authorities"
+        ],
+        "correct": 4,
+        "explanation": "In cases of suspected criminal abortion, healthcare providers must document findings, provide medical treatment, and report the case to legal authorities as per legal requirements."
+    },
+
+    // Q19 - Scenario (Correct: C)
+    {
+        "id": 19,
+        "question": "A 28-year-old woman is brought to the hospital with a history of induced abortion at an unregistered clinic. She is now in septic shock. On examination, there is evidence of cervical laceration and uterine perforation. Which of the following is the most important distinguishing feature of criminal abortion in this case?",
+        "options": [
+            "Presence of fetal parts in the uterus",
+            "Gestational age of the fetus",
+            "Presence of cervical lacerations and uterine perforation from instrumentation",
+            "Severity of vaginal bleeding",
+            "Presence of infection"
+        ],
+        "correct": 2,
+        "explanation": "Cervical lacerations and uterine perforation from instrumentation are characteristic findings of criminal abortion. Natural abortions do not show signs of external interference."
+    },
+
+    // Q20 - Scenario (Correct: E)
+    {
+        "id": 20,
+        "question": "A 31-year-old woman presents to the emergency department with a history of vaginal bleeding and passage of tissue. She is 10 weeks pregnant. Ultrasound confirms incomplete abortion. She is hemodynamically stable. Which of the following is the most appropriate management and medicolegal aspect of this case?",
+        "options": [
+            "Discharge the patient with oral medications",
+            "Perform emergency curettage without consent",
+            "Wait for spontaneous completion of abortion",
+            "Refer to a psychiatrist for counseling",
+            "Obtain informed consent and perform evacuation of retained products"
+        ],
+        "correct": 4,
+        "explanation": "In incomplete abortion, the standard management is evacuation of retained products of conception after obtaining informed consent. This is a medical procedure, not a criminal offense."
+    },
+
+    // Q21 - Theory (Correct: B)
+    {
+        "id": 21,
+        "question": "A 34-year-old man is accused of having sexual intercourse with a 17-year-old girl who is not his wife. The girl's parents have filed a complaint. Which of the following is the most accurate statement regarding statutory rape under Pakistani law?",
+        "options": [
+            "Consent is valid if the girl is above 16 years",
+            "Sexual intercourse with a minor under 18 years constitutes statutory rape",
+            "Marriage to the girl legalizes the intercourse",
+            "The girl must be under 16 years for statutory rape",
+            "There are no statutory rape provisions in Pakistani law"
+        ],
+        "correct": 1,
+        "explanation": "Under Pakistani law, sexual intercourse with a minor under 18 years constitutes statutory rape regardless of consent. This is a serious offense with severe legal consequences."
+    },
+
+    // Q22 - Scenario (Correct: D)
+    {
+        "id": 22,
+        "question": "A 27-year-old man is arrested on charges of incest with his 16-year-old sister. The family has tried to keep the matter private. Which of the following is the most accurate legal implication of incest in Pakistan?",
+        "options": [
+            "Incest is a private family matter with no legal consequences",
+            "Only the parents can be held responsible",
+            "Incest is not recognized as a crime in Pakistan",
+            "Incest is a serious criminal offense with severe penalties",
+            "The matter can be settled through family arbitration"
+        ],
+        "correct": 3,
+        "explanation": "Incest is a serious criminal offense in Pakistan, involving sexual intercourse between close blood relatives. It carries severe legal penalties and is not a private family matter."
+    },
+
+    // Q23 - Scenario (Correct: A)
+    {
+        "id": 23,
+        "question": "A 39-year-old man is brought to the police station on charges of rape. He is the victim's stepfather. The victim is 19 years old. The victim reports that this has been ongoing for 3 years. Which of the following is the most important medicolegal aspect of this case?",
+        "options": [
+            "Rape can be committed by a family member and requires thorough documentation",
+            "The victim must be at least 18 years for the case to proceed",
+            "Only penetration with force constitutes rape",
+            "The victim's consent nullifies the charge",
+            "The family can settle the matter privately"
+        ],
+        "correct": 0,
+        "explanation": "Rape can be committed by any person, including family members. Thorough documentation of injuries, forensic evidence, and victim statement is essential for legal proceedings."
+    },
+
+    // Q24 - Scenario (Correct: E)
+    {
+        "id": 24,
+        "question": "A 22-year-old man presents to the forensic clinic after being arrested for buccal coitus with his consenting adult partner. He claims this is a private matter. Which of the following is the most accurate definition of buccal coitus and its legal status in Pakistan?",
+        "options": [
+            "Buccal coitus is legal if both parties consent",
+            "Buccal coitus is not recognized as a sexual act",
+            "Buccal coitus is a normal sexual practice with no legal implications",
+            "Buccal coitus is only illegal if performed in public",
+            "Buccal coitus is considered sodomy and is illegal in Pakistan"
+        ],
+        "correct": 4,
+        "explanation": "Buccal coitus (oral sex) is considered a form of sodomy under Pakistani law and is illegal, regardless of consent. It falls under the purview of sexual offenses."
+    },
+
+    // Q25 - Scenario (Correct: C)
+    {
+        "id": 25,
+        "question": "A 30-year-old man presents to the forensic clinic after being arrested for transvestism. He was found wearing women's clothing in public. He reports feeling sexual arousal from cross-dressing. Which of the following best defines transvestism and its medicolegal significance?",
+        "options": [
+            "Transvestism is a normal sexual preference with no legal implications",
+            "Transvestism only affects males and is always illegal",
+            "Transvestism is a sexual perversion involving cross-dressing, which may be illegal if it causes public disturbance",
+            "Transvestism is a form of gender dysphoria requiring medical treatment",
+            "Transvestism is not considered a sexual offense in Pakistan"
+        ],
+        "correct": 2,
+        "explanation": "Transvestism is a sexual perversion characterized by sexual arousal from cross-dressing. While the act itself may not be illegal, public display causing disturbance can lead to legal consequences."
+    },
+		
+		
+		
+	
+    // Q1 - Scenario (Correct: A)
+    {
+        "id": 1,
+        "question": "A 45-year-old man presents to the forensic medicine department with complaints of inability to achieve erection for the past 3 years. He has a history of diabetes mellitus and hypertension. His wife is threatening to file for dissolution of marriage. Which of the following is the most accurate statement regarding the medicolegal significance of impotence in this case?",
+        "options": [
+            "Impotence is a valid ground for annulment of marriage if it existed at the time of marriage and remains incurable",
+            "Impotence is never a ground for dissolution of marriage under Pakistani law",
+            "Only sterility can be a ground for dissolution of marriage",
+            "Impotence must be present for at least 5 years before filing for dissolution",
+            "The wife cannot file for dissolution based on impotence"
+        ],
+        "correct": 0,
+        "explanation": "Impotence existing at the time of marriage and remaining incurable is a valid ground for annulment or dissolution of marriage, as it prevents consummation which is essential for a valid marriage."
+    },
+
+    // Q2 - Scenario (Correct: D)
+    {
+        "id": 2,
+        "question": "A 38-year-old woman with a history of 3 miscarriages and 1 ectopic pregnancy presents with secondary infertility for 5 years. Her husband has normal semen analysis. Diagnostic hysteroscopy reveals intrauterine adhesions. Which of the following is the most appropriate definition of her condition?",
+        "options": [
+            "Impotence due to uterine factors",
+            "Frigidity causing infertility",
+            "Sterilization due to adhesions",
+            "Sterility due to intrauterine adhesions affecting implantation",
+            "Normal fertility despite adhesions"
+        ],
+        "correct": 3,
+        "explanation": "Sterility is the inability to conceive despite normal sexual function. Intrauterine adhesions causing implantation failure is a cause of sterility, which differs from impotence affecting sexual performance."
+    },
+
+    // Q3 - Theory (Correct: D)
+    {
+        "id": 3,
+        "question": "A 33-year-old man presents with infertility for 2 years. Semen analysis reveals oligospermia. He has a history of childhood mumps with orchitis. His physical examination reveals small testes bilaterally. Which of the following is the most appropriate distinction between sterility and impotence in this patient?",
+        "options": [
+            "Both conditions are caused by mumps infection",
+            "Sterility affects sexual performance while impotence affects fertility",
+            "Both conditions are permanent and incurable",
+            "Sterility affects fertility while impotence affects sexual performance",
+            "There is no difference between sterility and impotence"
+        ],
+        "correct": 3,
+        "explanation": "Sterility refers to inability to conceive (fertility issue), while impotence refers to inability to perform sexual intercourse (functional issue). Mumps orchitis causes sterility not impotence."
+    },
+
+    // Q4 - Scenario (Correct: A)
+    {
+        "id": 4,
+        "question": "A 40-year-old man is considering undergoing a vasectomy for permanent contraception. He has 3 children and his wife agrees with the decision. He asks about the legal formalities before the procedure. Which of the following is the most important legal requirement for sterilization in Pakistan?",
+        "options": [
+            "Written informed consent after proper counseling about irreversibility",
+            "Court permission before the procedure",
+            "Approval from the hospital ethics committee",
+            "Spousal consent is not required in Pakistan",
+            "Sterilization cannot be performed in Pakistan"
+        ],
+        "correct": 0,
+        "explanation": "Written informed consent after counseling about irreversibility, risks, benefits, and alternatives is the primary legal requirement for sterilization in Pakistan."
+    },
+
+    // Q5 - Scenario (Correct: D)
+    {
+        "id": 5,
+        "question": "A 37-year-old woman with a history of 4 cesarean sections and completed family planning requests tubal ligation. She is concerned about the medicolegal implications of sterilization. Which of the following is the most appropriate statement regarding the medicolegal aspects of sterilization in Pakistan?",
+        "options": [
+            "Sterilization is illegal under all circumstances in Pakistan",
+            "Only female sterilization requires legal formalities",
+            "Sterilization can be performed without consent in emergency situations",
+            "Informed consent and proper documentation are essential for sterilization",
+            "Sterilization has no legal implications in Pakistan"
+        ],
+        "correct": 3,
+        "explanation": "Informed consent and proper documentation are essential for sterilization procedures. The patient must be counseled about irreversibility, risks, and alternatives before the procedure."
+    },
+
+    // Q6 - Scenario (Correct: A)
+    {
+        "id": 6,
+        "question": "A 28-year-old woman and her husband are considering artificial insemination using donor sperm due to the husband's azoospermia. They are concerned about the legal status of the child. Which of the following is the most accurate medicolegal implication of artificial insemination with donor sperm in Pakistan?",
+        "options": [
+            "The child may not be considered legitimate under Islamic law, affecting inheritance rights",
+            "The child is automatically considered legitimate and has full inheritance rights",
+            "The donor has no legal rights or obligations toward the child",
+            "The husband is always considered the legal father",
+            "Artificial insemination with donor sperm is completely legal in Pakistan"
+        ],
+        "correct": 0,
+        "explanation": "Artificial insemination with donor sperm raises complex legal issues regarding paternity and legitimacy. Under Islamic law, the child may not be considered legitimate, affecting inheritance and lineage rights."
+    },
+
+    // Q7 - Theory (Correct: D)
+    {
+        "id": 7,
+        "question": "A 34-year-old woman and her husband are considering surrogacy as they have been diagnosed with Asherman's syndrome. They want to know about the legal implications. Which of the following is the most accurate medicolegal statement regarding surrogacy in Pakistan?",
+        "options": [
+            "Surrogacy is legally recognized and regulated in Pakistan",
+            "Only gestational surrogacy is legally permissible",
+            "Surrogacy is completely prohibited with no legal implications",
+            "Surrogacy raises complex issues of parentage and is not legally recognized",
+            "The surrogate mother has no rights over the child"
+        ],
+        "correct": 3,
+        "explanation": "Surrogacy is not legally recognized in Pakistan and raises complex issues regarding parentage, legitimacy, and inheritance rights. The child's legal status remains ambiguous under Pakistani law."
+    },
+
+    // Q8 - Scenario (Correct: A)
+    {
+        "id": 8,
+        "question": "A 22-year-old woman presents for forensic examination regarding a legal case. She claims she is a virgin. On examination, the hymen is intact with a crescentic opening and regular edges. There are no other signs of sexual activity. Which of the following is the most accurate statement regarding the medicolegal interpretation of this finding?",
+        "options": [
+            "An intact crescentic hymen suggests virginity but is not conclusive proof",
+            "A completely imperforate hymen is required to prove virginity",
+            "Hymenal examination is the definitive method for determining virginity",
+            "Virginity can only be proven by the absence of spermatozoa",
+            "The hymen is not relevant in determining virginity"
+        ],
+        "correct": 0,
+        "explanation": "An intact hymen suggests virginity but is not conclusive proof, as the hymen can be torn by non-sexual causes such as trauma, sports, or medical procedures."
+    },
+
+    // Q9 - Scenario (Correct: C)
+    {
+        "id": 9,
+        "question": "A 19-year-old woman presents with primary amenorrhea and cyclical pelvic pain for 6 months. On examination, there is a bulging bluish membrane at the introitus. Abdominal ultrasound reveals hematometra. Which of the following types of hymen is most likely present and what is its clinical significance?",
+        "options": [
+            "Annular hymen - normal variant requiring no treatment",
+            "Fimbriated hymen - associated with infertility",
+            "Imperforate hymen - requiring surgical intervention",
+            "Septate hymen - requiring hymenotomy",
+            "Cribriform hymen - causing urinary retention"
+        ],
+        "correct": 2,
+        "explanation": "Imperforate hymen presents with primary amenorrhea and cyclical pelvic pain due to hematometra. Surgical incision (hymenotomy) is required for treatment."
+    },
+
+    // Q10 - Scenario (Correct: C)
+    {
+        "id": 10,
+        "question": "A 30-year-old woman at 12 weeks gestation presents with vaginal bleeding. She has a history of 2 previous spontaneous abortions. On examination, the cervical os is open, and the products of conception are visible. Which of the following presumptive signs of pregnancy is most relevant in this clinical scenario?",
+        "options": [
+            "Breast changes and tenderness",
+            "Positive pregnancy test",
+            "Amenorrhea as a presumptive sign indicating early pregnancy",
+            "Chadwick's sign on vaginal examination",
+            "Fetal movements felt by the patient"
+        ],
+        "correct": 2,
+        "explanation": "Amenorrhea is a key presumptive sign of pregnancy. In this scenario of threatened/inevitable abortion, the presence of amenorrhea followed by bleeding is clinically significant."
+    },
+
+    // Q11 - Scenario (Correct: E)
+    {
+        "id": 11,
+        "question": "A 28-year-old woman at 36 weeks gestation presents with sudden severe abdominal pain and vaginal bleeding. She is hemodynamically unstable. Ultrasound reveals a complete placental abruption. Which of the following medicolegal aspects of pregnancy is most relevant in this emergency situation?",
+        "options": [
+            "The husband must consent before any intervention",
+            "Religious objections to blood transfusion must be respected",
+            "The fetus's rights take precedence over maternal rights",
+            "Only cesarean section is legally permissible",
+            "Emergency medical intervention to save both mother and fetus is legally justified"
+        ],
+        "correct": 4,
+        "explanation": "In emergency obstetric situations like placental abruption, immediate medical intervention to save both mother and viable fetus is legally justified under the principle of medical necessity."
+    },
+
+    // Q12 - Theory (Correct: B)
+    {
+        "id": 12,
+        "question": "A 32-year-old woman is found dead at home. She was 7 months pregnant. On autopsy, the uterus contains a fetus. Which of the following is the most conclusive sign of pregnancy in a dead body?",
+        "options": [
+            "Presence of hCG in postmortem blood",
+            "Presence of a fetus in the uterus",
+            "Enlarged uterus with decidual reaction",
+            "Presence of colostrum in the breasts",
+            "Presence of striae gravidarum"
+        ],
+        "correct": 1,
+        "explanation": "The presence of a fetus in the uterus is the most conclusive sign of pregnancy in a dead body, providing direct anatomical proof of pregnancy."
+    },
+
+    // Q13 - Scenario (Correct: E)
+    {
+        "id": 13,
+        "question": "A 24-year-old woman presents with vaginal bleeding at 16 weeks gestation. Ultrasound reveals a missed abortion. The fetus has been dead for 2 weeks. She is concerned about the legal implications. Which of the following is the most accurate statement regarding Isqat-e-Janin under PPC in this case?",
+        "options": [
+            "This constitutes Isqat-e-Janin as the fetus is dead",
+            "The woman cannot be treated without police permission",
+            "Isqat-e-Janin applies only to live fetuses",
+            "The procedure requires court approval",
+            "This is a natural abortion and does not constitute Isqat-e-Janin"
+        ],
+        "correct": 4,
+        "explanation": "Isqat-e-Janin under PPC refers to criminal abortion, not natural abortion. The evacuation of a dead fetus is a medical procedure for natural abortion, not a criminal offense."
+    },
+
+    // Q14 - Scenario (Correct: C)
+    {
+        "id": 14,
+        "question": "A 29-year-old woman is admitted with a history of having taken abortifacients to terminate her 10-week pregnancy. She is now in hemorrhagic shock. On examination, there is evidence of incomplete abortion with heavy bleeding. Which of the following is the most appropriate medicolegal aspect of this case?",
+        "options": [
+            "This is a natural abortion requiring no legal action",
+            "The woman cannot be treated without police permission",
+            "This may constitute criminal abortion under Isqat-e-Haml and requires reporting",
+            "The medication is legal for termination of pregnancy",
+            "Only the provider of the medication is liable"
+        ],
+        "correct": 2,
+        "explanation": "Termination of pregnancy without medical indication and without proper medical supervision may constitute criminal abortion under PPC and requires reporting to legal authorities."
+    },
+
+    // Q15 - Theory (Correct: B)
+    {
+        "id": 15,
+        "question": "A 36-year-old woman delivered her baby 2 hours ago. She is now experiencing excessive vaginal bleeding. The uterus is not well contracted. Which of the following signs of recent delivery in the living is most significant in this postpartum hemorrhage case?",
+        "options": [
+            "Presence of lochia",
+            "Boggy uterus with excessive bleeding indicating uterine atony",
+            "Breast engorgement",
+            "Presence of abdominal striae",
+            "Soft and enlarged uterus"
+        ],
+        "correct": 1,
+        "explanation": "Boggy uterus with excessive bleeding is a sign of uterine atony, the most common cause of postpartum hemorrhage. This requires immediate medical intervention and medicolegal documentation."
+    },
+
+    // Q16 - Theory (Correct: B)
+    {
+        "id": 16,
+        "question": "A forensic pathologist is examining a woman who died 24 hours after a cesarean section. Which of the following is the most reliable sign of recent delivery in a dead body?",
+        "options": [
+            "Presence of abdominal striae",
+            "Uterus containing lochia with surgical sutures",
+            "Presence of colostrum in breasts",
+            "Presence of linea nigra",
+            "Presence of abdominal wound"
+        ],
+        "correct": 1,
+        "explanation": "The presence of a uterus containing lochia with surgical sutures from cesarean section is the most reliable sign of recent delivery in a dead body."
+    },
+
+    // Q17 - Theory (Correct: B)
+    {
+        "id": 17,
+        "question": "A 42-year-old woman with a history of 2 previous deliveries presents with signs of remote delivery. Which of the following findings would most reliably indicate that a woman has previously delivered?",
+        "options": [
+            "Presence of abdominal striae",
+            "Cervical os with healed lacerations and an irregular shape",
+            "Presence of striae gravidarum",
+            "Enlarged uterus",
+            "Presence of episiotomy scar"
+        ],
+        "correct": 1,
+        "explanation": "The presence of cervical os with healed lacerations and an irregular shape (parous os) is the most reliable sign of previous vaginal delivery, as the cervix does not return to its nulliparous state."
+    },
+
+    // Q18 - Scenario (Correct: E)
+    {
+        "id": 18,
+        "question": "A 33-year-old woman presents to the emergency department with a history of illegal abortion at a non-medical facility. She is now in septic shock. On examination, there is evidence of uterine perforation and cervical lacerations. Which of the following is the most important distinguishing feature between natural and criminal abortion in this case?",
+        "options": [
+            "Presence of fetal parts",
+            "Gestational age of the fetus",
+            "Amount of vaginal bleeding",
+            "Presence of infection",
+            "Presence of instrumentation injuries and cervical lacerations"
+        ],
+        "correct": 4,
+        "explanation": "Instrumentation injuries and cervical lacerations are characteristic findings of criminal abortion, indicating external interference. Natural abortion lacks these signs of manipulation."
+    },
+
+    // Q19 - Scenario (Correct: C)
+    {
+        "id": 19,
+        "question": "A 31-year-old woman with a history of 2 spontaneous abortions presents with vaginal bleeding at 8 weeks gestation. Ultrasound reveals an empty gestational sac without a fetal pole. She is diagnosed with blighted ovum. Which of the following is the most appropriate medicolegal aspect of managing this case?",
+        "options": [
+            "Surgical evacuation is considered criminal abortion",
+            "The woman must report to the police before treatment",
+            "Medical management of spontaneous abortion is legally permissible",
+            "The husband must give consent for the procedure",
+            "The patient cannot be treated without court permission"
+        ],
+        "correct": 2,
+        "explanation": "Medical management of spontaneous abortion (blighted ovum) is legally permissible as it is a natural process. Surgical evacuation after informed consent is standard medical care."
+    },
+
+    // Q20 - Scenario (Correct: E)
+    {
+        "id": 20,
+        "question": "A 27-year-old woman is brought to the emergency department after a violent assault. She is 24 weeks pregnant and is experiencing preterm labor. The obstetrician determines that delivery is imminent. Which of the following is the most appropriate medicolegal consideration regarding the delivery of a premature infant in this case?",
+        "options": [
+            "Delivery cannot be performed without the husband's consent",
+            "The woman's consent is invalid during labor",
+            "Only cesarean section is legally permissible",
+            "The fetus's rights take precedence over the mother's",
+            "Immediate delivery is legally justified to save both mother and fetus"
+        ],
+        "correct": 4,
+        "explanation": "In preterm labor following trauma, immediate delivery to save both mother and fetus is legally justified under emergency medical principles and the doctrine of implied consent."
+    },
+
+    // Q21 - Theory (Correct: B)
+    {
+        "id": 21,
+        "question": "A 44-year-old man is seeking custody of his 6-year-old child following divorce. The mother is also seeking custody. Which of the following is the most appropriate medicolegal principle regarding child custody in Pakistan?",
+        "options": [
+            "The father always retains custody of children",
+            "The mother is generally given custody of children under 7 years of age",
+            "Custody is always awarded to the grandparents",
+            "The court decides based solely on financial capacity",
+            "Custody is not legally recognized in Pakistan"
+        ],
+        "correct": 1,
+        "explanation": "Under Pakistani law, custody of children under 7 years (hizanat) is generally awarded to the mother, as the child's best interests are prioritized in custody decisions."
+    },
+
+    // Q22 - Scenario (Correct: D)
+    {
+        "id": 22,
+        "question": "A 26-year-old woman is seeking dissolution of marriage. She claims her husband has been cruel and has deserted her. She wants custody of their 3-year-old child. Which of the following legal grounds for nullity and dissolution of marriage is most relevant in this case?",
+        "options": [
+            "Impotence of the husband",
+            "Infertility of the husband",
+            "Non-consummation of marriage",
+            "Cruelty and desertion as grounds for dissolution",
+            "Husband's absence for less than 2 years"
+        ],
+        "correct": 3,
+        "explanation": "Cruelty and desertion are valid legal grounds for dissolution of marriage under Pakistani law. The welfare of the child is considered in custody decisions."
+    },
+
+    // Q23 - Scenario (Correct: A)
+    {
+        "id": 23,
+        "question": "A 35-year-old man is accused of rape by a 20-year-old woman. The accused claims it was consensual. The victim has no injuries and spermatozoa are absent on vaginal swabs. Which of the following is the most accurate medicolegal conclusion in this case?",
+        "options": [
+            "Absence of injuries and spermatozoa does not rule out rape",
+            "Rape can only be proven with injuries",
+            "The absence of spermatozoa proves rape did not occur",
+            "The absence of injuries rules out rape",
+            "Consent is presumed in the absence of injuries"
+        ],
+        "correct": 0,
+        "explanation": "Absence of injuries and spermatozoa does not rule out rape, as injuries may be absent and spermatozoa may not be detected due to various reasons. All evidence must be considered."
+    },
+
+    // Q24 - Scenario (Correct: E)
+    {
+        "id": 24,
+        "question": "A 29-year-old man is arrested for sodomy with a 17-year-old boy. The boy has been examined and anal injuries are noted. Which of the following is the most important step in examining the active agent (the accused) in a case of sodomy?",
+        "options": [
+            "Collect blood sample for HIV testing",
+            "Examine for the presence of spermatozoa on the penis",
+            "Collect urine sample for drug screening",
+            "Examine for the presence of genital warts",
+            "Examine the penis for injuries and collect swabs for forensic evidence"
+        ],
+        "correct": 4,
+        "explanation": "Examination of the penis for injuries and collection of swabs for epithelial cells and seminal fluid is essential for establishing the commission of sodomy and linking the accused to the victim."
+    },
+
+    // Q25 - Scenario (Correct: C)
+    {
+        "id": 25,
+        "question": "A 32-year-old man is brought to the forensic clinic after being arrested for frotteurism. He was caught touching women inappropriately on a crowded bus. He reports deriving sexual pleasure from this act. Which of the following best defines frotteurism?",
+        "options": [
+            "Exposing genitals to strangers",
+            "Observing others in sexual acts",
+            "Touching or rubbing against non-consenting persons for sexual gratification",
+            "Deriving pleasure from inflicting pain",
+            "Deriving pleasure from receiving pain"
+        ],
+        "correct": 2,
+        "explanation": "Frotteurism is a paraphilic disorder characterized by sexual arousal from touching or rubbing against non-consenting persons, typically in crowded public places."
+    }
+
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+    ];
+
+    // ============================================================
+    // RENDERING ENGINE — DO NOT EDIT BELOW THIS LINE
+    // ============================================================
+
+    let userAnswers = new Array(questions.length).fill(null);
+    let submitted = false;
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function updateProgress() {
+        const answered = userAnswers.filter(a => a !== null).length;
+        const percentage = questions.length ? (answered / questions.length) * 100 : 0;
+        document.getElementById('progressText').innerHTML = `${answered}/${questions.length} Answered`;
+        document.getElementById('progressFill').style.width = percentage + '%';
+    }
+
+    function renderScorePanel(correctCount = null) {
+        const container = document.getElementById('scorePanelContainer');
+        if (!submitted) {
+            container.classList.add('hidden-panel');
+            container.innerHTML = '';
+        } else {
+            const score = correctCount !== null ? correctCount : 0;
+            container.classList.remove('hidden-panel');
+            container.innerHTML = `
+                <div class="score-title"><i class="fas fa-chart-simple"></i> Score</div>
+                <div class="score-value">${score}/${questions.length}</div>
+            `;
+        }
+    }
+
+    function renderMCQs() {
+        if (!questions.length) {
+            document.getElementById('mcqContent').innerHTML = `
+                <div style="text-align:center;padding:80px 20px;background:white;border-radius:24px;border:1px solid #cde1f0;">
+                    <i class="fas fa-notes-medical" style="font-size:4rem;color:#1ecbe1;margin-bottom:20px;display:block;"></i>
+                    <h3 style="font-family:'Outfit',sans-serif;color:#0a2c48;font-size:1.5rem;margin-bottom:12px;">Forensic Medicine Questions</h3>
+                    <p style="color:#5a7d9a;font-size:1.05rem;max-width:500px;margin:0 auto 8px;">No MCQs loaded yet.</p>
+                    <p style="color:#7a9bb5;font-size:0.95rem;">Paste your Forensic Medicine MCQs into the <strong>"questions"</strong> array in the JavaScript section.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let html = '';
+        questions.forEach((q, idx) => {
+            const number = idx + 1;
+            const saved = userAnswers[idx];
+            let optionsHtml = '';
+            q.options.forEach((opt, optIdx) => {
+                let optionClass = 'option';
+                if (submitted) {
+                    if (optIdx === q.correct) optionClass += ' correct-option';
+                    else if (saved === optIdx && saved !== q.correct) optionClass += ' wrong-option';
+                    else if (saved === optIdx) optionClass += ' selected';
+                } else {
+                    if (saved === optIdx) optionClass += ' selected';
+                }
+                optionsHtml += `<div class="${optionClass}" data-q="${idx}" data-opt="${optIdx}">${String.fromCharCode(65+optIdx)}. ${escapeHtml(opt)}</div>`;
+            });
+            
+            let explClass = 'explanation-box';
+            let cardClass = '';
+            if (submitted) {
+                explClass += ' show';
+                if (saved === null) {
+                    cardClass = 'unanswered-ans';
+                } else if (saved === q.correct) {
+                    cardClass = 'correct-ans';
+                } else {
+                    cardClass = 'wrong-ans';
+                }
+            }
+            
+            html += `
+            <div class="mcq-card ${cardClass}" id="card-${idx}">
+                <div class="q-num"><i class="fas fa-question-circle" style="color:#1ecbe1;"></i> Q${number}</div>
+                <div class="question-text">${escapeHtml(q.question)}</div>
+                <div class="options">${optionsHtml}</div>
+                <div class="${explClass}" id="exp-${idx}">
+                    <div class="exp-title"><i class="fas fa-lightbulb"></i> Explanation</div>
+                    ${escapeHtml(q.explanation)}
+                </div>
+            </div>`;
+        });
+        
+        html += `<div class="submit-wrapper"><button id="submitBtn" class="primary-btn"><i class=""></i>Submit</button></div>`;
+        document.getElementById('mcqContent').innerHTML = html;
+        
+        const btn = document.getElementById('submitBtn');
+        if (btn) {
+            if (submitted) {
+                btn.innerHTML = '<i class=""></i>Submitted';
+                btn.classList.add('disabled-btn');
+                btn.disabled = true;
+            } else {
+                btn.onclick = function() { submitMCQs(); };
+            }
+        }
+        
+        if (!submitted) {
+            document.querySelectorAll('#mcqContent .option').forEach(opt => {
+                opt.addEventListener('click', function(e) {
+                    if (submitted) return;
+                    const qIdx = this.dataset.q;
+                    const optIdx = parseInt(this.dataset.opt);
+                    const parentOptions = this.parentElement.children;
+                    for (let el of parentOptions) {
+                        el.classList.remove('selected');
+                    }
+                    this.classList.add('selected');
+                    userAnswers[qIdx] = optIdx;
+                    updateProgress();
+                });
+            });
+        }
+    }
+
+    window.submitMCQs = function() {
+        if (submitted) return;
+        submitted = true;
+        let correctCount = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (userAnswers[i] !== null && userAnswers[i] === questions[i].correct) correctCount++;
+        }
+        renderScorePanel(correctCount);
+        renderMCQs();
+        updateProgress();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.onload = function() {
+        renderScorePanel();
+        renderMCQs();
+        updateProgress();
+    };
+</script>
+</body>
+</html>
